@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>TradeFinder Pro · NSE Live</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#020617;--surf:#0a0f1e;--card:#0f172a;--border:#1e293b;
+  --text:#e2e8f0;--muted:#64748b;--sub:#94a3b8;
+  --green:#00ff88;--red:#ef4444;--yellow:#facc15;--blue:#38bdf8;--orange:#f97316;--purple:#a78bfa;
+  --gdim:#052e16;--rdim:#450a0a;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;font-size:14px}
+input,select,button{font-family:inherit}
+input,select{background:#1e293b;border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-size:14px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+button{cursor:pointer;border:none;border-radius:8px;font-size:13px;font-weight:700}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surf);color:var(--muted);padding:8px 10px;text-align:left;font-size:11px;font-weight:700;border-bottom:1px solid var(--border);white-space:nowrap;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;z-index:2}
+td{padding:8px 10px;border-bottom:1px solid #1e293b33;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.ct{color:var(--sub);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700}
+.pill{background:#1e293b;border:1px solid var(--border);color:var(--sub);padding:6px 13px;border-radius:20px;font-size:12px}
+.pill.on{background:#0369a1;border-color:var(--blue);color:#fff}
+.empty{color:var(--muted);text-align:center;padding:32px;font-size:13px;line-height:1.9}
+.sbox{background:#1e293b;border-radius:8px;padding:10px}
+.sbox .sl{color:var(--muted);font-size:10px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px}
+.sbox .sv{font-size:16px;font-weight:800}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--muted)}
+
+/* HEADER */
+#hdr{background:var(--surf);border-bottom:1px solid var(--border);padding:9px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:baseline;gap:2px;flex-shrink:0}
+.ltf{color:var(--blue);font-weight:900;font-size:21px;letter-spacing:-1px}
+.lfi{color:var(--text);font-weight:900;font-size:21px;letter-spacing:-1px}
+.lpr{background:var(--yellow);color:#020617;font-size:9px;font-weight:900;padding:1px 5px;border-radius:3px;margin-left:3px}
+.cli{background:#1e293b;color:var(--blue);padding:3px 9px;border-radius:5px;font-size:12px;font-weight:800}
+
+/* TICKER BAR */
+#ticker{background:var(--surf);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0;scrollbar-width:none}
+#ticker::-webkit-scrollbar{display:none}
+.ti{display:flex;flex-direction:column;padding:6px 13px;border-right:1px solid var(--border);flex-shrink:0;min-width:105px}
+.tl{color:var(--muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.tp{font-weight:800;font-size:14px;letter-spacing:-.3px}
+.tc{font-size:11px;font-weight:700}
+
+/* BOTTOM NAV */
+#bnav{position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--border);display:flex;z-index:300;padding-bottom:env(safe-area-inset-bottom)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 3px;gap:2px;background:none;border:none;border-top:2px solid transparent;color:var(--muted);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.nb .ic{font-size:19px;line-height:1}
+.nb.on{color:var(--blue);border-top-color:var(--blue)}
+
+/* ALERT */
+#alrt{display:none;padding:9px 16px;font-size:13px;font-weight:600;text-align:center;position:sticky;top:50px;z-index:150}
+
+/* MAIN */
+#main{padding:12px;padding-bottom:75px}
+.tc-{display:none}.tc-.show{display:block}
+
+/* LOGIN */
+#lgn{background:radial-gradient(ellipse at 50% 0%,#0f2942 0%,var(--bg) 70%);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+.lc{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:26px 20px;width:100%;max-width:460px;margin-top:16px}
+.lbtn{background:linear-gradient(135deg,#0369a1,#0284c7);border:none;border-radius:8px;padding:14px;color:#fff;font-size:15px;font-weight:800;width:100%;margin-top:8px}
+.lerr{background:#7f1d1d33;border:1px solid #7f1d1d;color:#f87171;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:10px;display:none}
+label{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;margin-top:12px}
+.ss{background:#1e293b;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* SECTOR GRID */
+.sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:600px){.sec-grid{grid-template-columns:repeat(5,1fr)}}
+.sec-card{border-radius:9px;padding:10px;text-align:center;border:1px solid}
+.sec-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px;color:var(--sub)}
+.sec-val{font-size:15px;font-weight:800}
+.sec-chg{font-size:12px;font-weight:700;margin-top:2px}
+.sec-adv{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* INTERNALS */
+.int-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:600px){.int-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* BREADTH BAR */
+.bbar-wrap{background:#1e293b;border-radius:6px;height:12px;overflow:hidden;display:flex;margin-top:5px}
+.bbar-adv{background:var(--green);height:100%;transition:width .5s}
+.bbar-dec{background:var(--red);height:100%}
+.bbar-unc{background:var(--muted);height:100%}
+
+/* SIGNAL CARDS */
+.sig-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:580px){.sig-grid{grid-template-columns:repeat(2,1fr)}}
+.sc{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--card);border-left:4px solid}
+
+/* OPTION CHAIN */
+.ce-bg{background:#052e1611}.pe-bg{background:#450a0a11}
+.atm-r{background:#1e3a5f33!important}
+.oiw{position:relative;overflow:hidden}
+.oif{position:absolute;top:0;bottom:0;opacity:.18;pointer-events:none}
+
+/* ORDER BTNS */
+.ob{flex:1;padding:11px;font-size:15px;font-weight:800;border:2px solid;border-radius:8px}
+.buybtn{background:#065f4633;border-color:var(--green);color:var(--green)}.buybtn.s{background:#065f46;color:#fff}
+.sllbtn{background:#7f1d1d33;border-color:var(--red);color:var(--red)}.sllbtn.s{background:#7f1d1d;color:#fff}
+
+/* FII DII */
+.fii-bar{height:8px;border-radius:4px;margin-top:4px}
+
+/* GRID HELPERS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(min-width:700px){.g4{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ═══════════════════════════════════ -->
+<div id="lgn">
+<div class="lc">
+  <div style="text-align:center;margin-bottom:20px">
+    <div class="logo" style="justify-content:center;font-size:26px">
+      <span class="ltf">TRADE</span><span class="lfi">FINDER</span><span class="lpr" style="font-size:11px">PRO</span>
+    </div>
+    <p style="color:var(--muted);margin-top:6px;font-size:13px">NSE Real-Time · Sector Intelligence · Angel One</p>
+  </div>
+  <div class="ss" id="srvst">⚪ Enter your Render server URL below to begin</div>
+  <label>Render Server URL</label>
+  <input id="isrv" placeholder="https://your-app.onrender.com" oninput="chkSrv()"/>
+  <label>SmartAPI Key</label>
+  <input id="ikey" placeholder="From smartapi.angelbroking.com"/>
+  <label>Angel One Client ID</label>
+  <input id="icid" placeholder="e.g. A123456"/>
+  <label>Password / MPIN</label>
+  <input id="ipas" type="password" placeholder="Trading password"/>
+  <label>TOTP (Google Authenticator)</label>
+  <input id="itop" placeholder="6-digit code" maxlength="6" inputmode="numeric"/>
+  <div class="lerr" id="lerr"></div>
+  <button class="lbtn" onclick="doLogin()" id="lbtn">⚡ Connect to Angel One</button>
+  <div style="margin-top:16px;background:#0f172a;border-radius:10px;padding:13px;font-size:12px;color:var(--muted);line-height:1.8">
+    <b style="color:var(--sub)">Setup</b>: Upload app.py + requirements.txt + render.yaml to GitHub → Deploy free on render.com → Paste URL above
+  </div>
+</div>
+</div>
+
+<!-- ══ APP ════════════════════════════════════ -->
+<div id="app" style="display:none">
+  <div id="hdr">
+    <div class="logo"><span class="ltf">TRADE</span><span class="lfi">FINDER</span><span class="lpr">PRO</span></div>
+    <span id="livlbl" style="font-size:11px;color:var(--muted)">⬤ Connecting</span>
+    <span class="cli" id="clibdg">—</span>
+    <span id="mktstat" style="font-size:11px;padding:3px 8px;border-radius:5px;background:#1e293b;margin-left:2px">—</span>
+    <button onclick="doLogout()" style="background:#7f1d1d33;border:1px solid #7f1d1d;color:#f87171;padding:5px 11px;margin-left:auto">Logout</button>
+  </div>
+  <div id="alrt"></div>
+  <div id="ticker">
+    <div class="ti" id="tI0"><span class="tl">NIFTY 50</span><span class="tp">—</span></div>
+    <div class="ti" id="tI1"><span class="tl">BANK NIFTY</span><span class="tp">—</span></div>
+    <div class="ti" id="tI2"><span class="tl">FIN NIFTY</span><span class="tp">—</span></div>
+    <div class="ti" id="tI3"><span class="tl">MIDCAP NIFTY</span><span class="tp">—</span></div>
+    <div class="ti" id="tI4"><span class="tl">SENSEX</span><span class="tp">—</span></div>
+    <div class="ti" id="tI5"><span class="tl">VIX</span><span class="tp">—</span></div>
+  </div>
+  <div id="main">
+    <div class="tc- show" id="t-dash"></div>
+    <div class="tc-" id="t-sect"></div>
+    <div class="tc-" id="t-opts"></div>
+    <div class="tc-" id="t-scrn"></div>
+    <div class="tc-" id="t-sigs"></div>
+    <div class="tc-" id="t-ordr"></div>
+    <div class="tc-" id="t-port"></div>
+  </div>
+  <nav id="bnav">
+    <button class="nb on" onclick="sw('dash',this)"><span class="ic">⚡</span>Home</button>
+    <button class="nb"    onclick="sw('sect',this)"><span class="ic">🏭</span>Sectors</button>
+    <button class="nb"    onclick="sw('opts',this)"><span class="ic">🔗</span>Options</button>
+    <button class="nb"    onclick="sw('scrn',this)"><span class="ic">🔍</span>Screener</button>
+    <button class="nb"    onclick="sw('sigs',this)"><span class="ic">📡</span>Signals</button>
+    <button class="nb"    onclick="sw('ordr',this)"><span class="ic">📋</span>Orders</button>
+    <button class="nb"    onclick="sw('port',this)"><span class="ic">💼</span>Portfolio</button>
+  </nav>
+</div>
+
+<script>
+// ════════════ CONFIG ════════════════════════════════════════
+const INDICES=[
+  {l:"NIFTY 50",    s:"NIFTY",      t:"26000"},
+  {l:"BANK NIFTY",  s:"BANKNIFTY",  t:"26009"},
+  {l:"FIN NIFTY",   s:"FINNIFTY",   t:"26037"},
+  {l:"MIDCAP NIFTY",s:"MIDCPNIFTY", t:"26074"},
+];
+
+// NSE Sector ETF tokens (Angel One)
+const SECTORS=[
+  {n:"IT",          t:"13285", s:"NIFTYBEES"}, // Nifty BeES proxy
+  {n:"BANK",        t:"26009", s:"BANKNIFTY"},
+  {n:"AUTO",        t:"26014", s:"NIFTYAUTO"},
+  {n:"PHARMA",      t:"26016", s:"NIFTYPHARMA"},
+  {n:"FMCG",        t:"26031", s:"NIFTYFMCG"},
+  {n:"METAL",       t:"26034", s:"NIFTYMETAL"},
+  {n:"REALTY",      t:"26018", s:"NIFTYREALTY"},
+  {n:"ENERGY",      t:"26012", s:"NIFTYENERGY"},
+  {n:"PSU BANK",    t:"26019", s:"NIFTYPSUBANK"},
+  {n:"MEDIA",       t:"26017", s:"NIFTYMEDIA"},
+];
+
+const STOCKS=[
+  {s:"RELIANCE",   t:"2885" },{s:"TCS",        t:"11536"},
+  {s:"HDFCBANK",   t:"1333" },{s:"INFY",        t:"1594" },
+  {s:"ICICIBANK",  t:"4963" },{s:"SBIN",        t:"3045" },
+  {s:"BAJFINANCE", t:"317"  },{s:"AXISBANK",    t:"5900" },
+  {s:"KOTAKBANK",  t:"1922" },{s:"LT",          t:"11483"},
+  {s:"WIPRO",      t:"3787" },{s:"HINDUNILVR",  t:"1394" },
+  {s:"MARUTI",     t:"10999"},{s:"TATAMOTORS",  t:"3456" },
+  {s:"NTPC",       t:"11630"},{s:"ONGC",        t:"2475" },
+  {s:"ADANIENT",   t:"25",   },{s:"TATASTEEL",  t:"3499" },
+  {s:"SUNPHARMA",  t:"3351" },{s:"TITAN",       t:"3506" },
+  {s:"BAJAJFINSV", t:"16675"},{s:"HCLTECH",     t:"7229" },
+  {s:"TECHM",      t:"13538"},{s:"POWERGRID",   t:"14977"},
+  {s:"NESTLEIND",  t:"17963"},{s:"ASIANPAINT",  t:"236"  },
+  {s:"M&M",        t:"2031" },{s:"COALINDIA",   t:"20374"},
+  {s:"DRREDDY",    t:"881"  },{s:"ITC",         t:"1660" },
+];
+
+// ════════════ STATE ══════════════════════════════════════════
+let AUTH=null,SRV="",MKT={},OC=null,SELID=INDICES[0];
+let POS=[],ORD=[],PF=null,SIGS=[],BREADTH=null,SECS=[],FIIDII=null,EXTREMES=null;
+let RFSH=null,CUR="dash";
+let ORDER={s:"",t:"",ex:"NSE",qty:1,px:"",type:"MARKET",side:"BUY",prod:"INTRADAY"};
+let SCR_SORT={k:"chg",d:-1};
+let srvChkTimer=null;
+
+// ════════════ HELPERS ════════════════════════════════════════
+const fN=n=>{if(!n&&n!==0)return"—";if(Math.abs(n)>=1e7)return(n/1e7).toFixed(1)+"Cr";if(Math.abs(n)>=1e5)return(n/1e5).toFixed(1)+"L";if(Math.abs(n)>=1e3)return(n/1e3).toFixed(1)+"K";return""+Math.round(n)};
+const fP=(n,d=2)=>n!=null?parseFloat(n).toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+const gc=v=>parseFloat(v)>=0?"var(--green)":"var(--red)";
+const ga=v=>parseFloat(v)>=0?"▲":"▼";
+const pcrSig=p=>{
+  if(p>1.5)return{t:"STRONG BULLISH",c:"var(--green)",b:"#052e16"};
+  if(p>1.2)return{t:"BULLISH",c:"#22c55e",b:"#052e1644"};
+  if(p>0.8)return{t:"NEUTRAL",c:"var(--yellow)",b:"#422006"};
+  if(p>0.5)return{t:"BEARISH",c:"var(--orange)",b:"#431407"};
+  return{t:"STRONG BEARISH",c:"var(--red)",b:var("--rdim")};
+};
+function showAlert(m,t="info"){
+  const e=document.getElementById("alrt");
+  e.style.cssText=`display:block;background:${t==="success"?"#064e3b":t==="error"?"#7f1d1d":"#1e293b"};padding:9px 16px;font-size:13px;font-weight:600;text-align:center;`;
+  e.textContent=m; setTimeout(()=>e.style.display="none",4000);
+}
+function scolor(pch){
+  const v=parseFloat(pch);
+  if(v>2)  return{bg:"#052e16",br:"var(--green)",tc:"var(--green)"};
+  if(v>0)  return{bg:"#052e1655",br:"#22c55e",tc:"#22c55e"};
+  if(v>-2) return{bg:"#450a0a55",br:"var(--orange)",tc:"var(--orange)"};
+  return{bg:"#450a0a",br:"var(--red)",tc:"var(--red)"};
+}
+function boomFail(pch){
+  const v=parseFloat(pch);
+  if(v>1.5)  return{txt:"🚀 BOOMING",c:"var(--green)"};
+  if(v>0.3)  return{txt:"📈 RISING",c:"#22c55e"};
+  if(v>-0.3) return{txt:"➡️ FLAT",c:"var(--muted)"};
+  if(v>-1.5) return{txt:"📉 FALLING",c:"var(--orange)"};
+  return{txt:"💥 FAILING",c:"var(--red)"};
+}
+
+// ════════════ SERVER CHECK ════════════════════════════════════
+let srvOk=false;
+async function chkSrv(){
+  const url=document.getElementById("isrv").value.trim().replace(/\/$/,"");
+  if(!url||url.length<10) return;
+  if(srvChkTimer) clearTimeout(srvChkTimer);
+  srvChkTimer=setTimeout(async()=>{
+    const el=document.getElementById("srvst");
+    el.innerHTML="⏳ Checking server...";el.style.background="";
+    try{
+      const r=await fetch(`${url}/health`,{signal:AbortSignal.timeout(8000)});
+      const d=await r.json();
+      if(d.status){
+        el.innerHTML='✅ <b style="color:#22c55e">Server live!</b> Ready to login';
+        el.style.background="#052e16";srvOk=true;
+      }
+    }catch(e){
+      el.innerHTML='❌ <b style="color:#ef4444">Not reachable.</b> Check URL or wait 60s for Render free tier to wake up';
+      el.style.background="#7f1d1d22";srvOk=false;
+    }
+  },700);
+}
+
+// ════════════ AUTH ════════════════════════════════════════════
+async function doLogin(){
+  const sv=document.getElementById("isrv").value.trim().replace(/\/$/,"");
+  const ak=document.getElementById("ikey").value.trim();
+  const ci=document.getElementById("icid").value.trim();
+  const pw=document.getElementById("ipas").value.trim();
+  const tp=document.getElementById("itop").value.trim();
+  const ee=document.getElementById("lerr");
+  ee.style.display="none";
+  if(!sv||!ak||!ci||!pw||!tp){ee.textContent="All fields required";ee.style.display="block";return;}
+  SRV=sv;
+  document.getElementById("lbtn").textContent="Connecting...";
+  try{
+    const r=await fetch(`${SRV}/login`,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({apiKey:ak,clientId:ci,password:pw,totp:tp}),signal:AbortSignal.timeout(20000)});
+    const d=await r.json();
+    if(d?.status&&d?.data?.jwtToken){
+      AUTH={jwt:d.data.jwtToken,apiKey:ak,clientId:ci};
+      document.getElementById("lgn").style.display="none";
+      document.getElementById("app").style.display="block";
+      document.getElementById("clibdg").textContent=ci;
+      startApp();
+    }else{ee.textContent=d?.message||"Login failed — check TOTP";ee.style.display="block";}
+  }catch(e){ee.textContent="Cannot reach server. Check Render URL.";ee.style.display="block";}
+  document.getElementById("lbtn").textContent="⚡ Connect to Angel One";
+}
+function doLogout(){AUTH=null;clearInterval(RFSH);document.getElementById("lgn").style.display="flex";document.getElementById("app").style.display="none";}
+
+// ════════════ API ══════════════════════════════════════════════
+async function api(ep,meth="GET",pay=null){
+  const r=await fetch(`${SRV}/proxy`,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({endpoint:ep,method:meth,jwt:`Bearer ${AUTH.jwt}`,apiKey:AUTH.apiKey,payload:pay})});
+  return r.json();
+}
+async function nse(path){
+  const r=await fetch(`${SRV}/${path}`);return r.json();
+}
+
+// ════════════ APP START ════════════════════════════════════════
+function startApp(){
+  fetchAll();
+  RFSH=setInterval(()=>{
+    fetchMkt();
+    if(CUR==="sect") fetchSectors();
+    if(CUR==="opts" && !OC) fetchOC();
+  },6000);
+  setTimeout(()=>{fetchSectors();fetchBreadth();fetchFiiDii();fetchExtremes();},1000);
+}
+
+async function fetchAll(){
+  fetchMkt();
+  fetchPort();
+  getNseStatus();
+}
+
+// ════════════ MARKET QUOTES ════════════════════════════════════
+async function fetchMkt(){
+  try{
+    const toks={NSE:[...INDICES.map(i=>i.t),...STOCKS.map(s=>s.t)]};
+    const r=await api("/rest/secure/angelbroking/market/v1/quote/","POST",{mode:"FULL",exchangeTokens:toks});
+    if(r?.data?.fetched){
+      r.data.fetched.forEach(q=>MKT[q.symbolToken]=q);
+      document.getElementById("livlbl").innerHTML='🟢 <span style="color:#22c55e">Live</span> '+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      updTicker();buildSigs();
+      if(["dash","scrn","sigs"].includes(CUR)) renderTab(CUR);
+    }
+  }catch(e){}
+}
+
+function updTicker(){
+  const extras=[
+    {l:"NIFTY 50",t:"26000"},{l:"BANK NIFTY",t:"26009"},
+    {l:"FIN NIFTY",t:"26037"},{l:"MIDCAP NIFTY",t:"26074"},
+  ];
+  extras.forEach((idx,i)=>{
+    const q=MKT[idx.t];if(!q)return;
+    const chg=((q.ltp-q.close)/q.close*100).toFixed(2);
+    const col=parseFloat(chg)>=0?"var(--green)":"var(--red)";
+    document.getElementById("tI"+i).innerHTML=`
+      <span class="tl">${idx.l}</span>
+      <span class="tp">${fP(q.ltp,0)}</span>
+      <span class="tc" style="color:${col}">${ga(chg)}${Math.abs(chg)}%</span>`;
+  });
+}
+
+// ════════════ NSE STATUS ═══════════════════════════════════════
+async function getNseStatus(){
+  try{
+    const d=await nse("nse/status");
+    const ms=d?.marketState?.[0];
+    const el=document.getElementById("mktstat");
+    if(ms){
+      const open=ms.marketStatus==="Open";
+      el.textContent=(open?"🟢 ":"🔴 ")+(ms.market||"NSE")+" "+ms.marketStatus;
+      el.style.background=open?"#052e16":"#450a0a";
+      el.style.color=open?"var(--green)":"var(--red)";
+    }
+  }catch(e){}
+}
+
+// ════════════ BREADTH (NSE real A/D) ══════════════════════════
+async function fetchBreadth(){
+  try{
+    const d=await nse("nse/breadth");
+    BREADTH=d;
+    if(CUR==="dash") renderDash();
+  }catch(e){}
+}
+
+// ════════════ SECTORS (NSE real) ══════════════════════════════
+async function fetchSectors(){
+  try{
+    const d=await nse("nse/sectors");
+    SECS=d.sectors||[];
+    if(CUR==="sect") renderSectors();
+    if(CUR==="dash") renderDash();
+  }catch(e){}
+}
+
+// ════════════ FII / DII ════════════════════════════════════════
+async function fetchFiiDii(){
+  try{
+    const d=await nse("nse/fiidii");
+    FIIDII=d;
+    if(CUR==="dash") renderDash();
+  }catch(e){}
+}
+
+// ════════════ EXTREMES (52W / Circuits) ═══════════════════════
+async function fetchExtremes(){
+  try{
+    const d=await nse("nse/extremes");
+    EXTREMES=d;
+    if(CUR==="dash") renderDash();
+  }catch(e){}
+}
+
+// ════════════ OPTION CHAIN ════════════════════════════════════
+async function fetchOC(){
+  document.getElementById("t-opts").innerHTML='<div class="empty">⏳ Loading option chain...</div>';
+  try{
+    const r=await api(`/rest/secure/angelbroking/market/v1/getCopyOHLC?name=${SELID.s}&expirytype=NEAR`,"GET");
+    if(r?.data){
+      const ce={},pe={};let tc=0,tp=0;
+      (r.data||[]).forEach(x=>{if(!x)return;if(x.optionType==="CE"){ce[x.strikePrice]=x;tc+=x.openInterest||0;}else{pe[x.strikePrice]=x;tp+=x.openInterest||0;}});
+      OC={ce,pe,strikes:[...new Set([...Object.keys(ce),...Object.keys(pe)])].sort((a,b)=>+a-+b),tc,tp,pcr:tc>0?tp/tc:0};
+    }
+  }catch(e){}
+  renderOptions();
+}
+
+// ════════════ PORTFOLIO ════════════════════════════════════════
+async function fetchPort(){
+  try{
+    const[pf,pos,ord]=await Promise.all([
+      api("/rest/secure/angelbroking/user/v1/getRMS"),
+      api("/rest/secure/angelbroking/order/v1/getPosition"),
+      api("/rest/secure/angelbroking/order/v1/getOrderBook"),
+    ]);
+    if(pf?.data)PF=pf.data;
+    if(pos?.data)POS=Array.isArray(pos.data)?pos.data:[];
+    if(ord?.data)ORD=Array.isArray(ord.data)?ord.data:[];
+    if(CUR==="port")renderPortfolio();
+    if(CUR==="ordr")renderOrders();
+    if(CUR==="dash")renderDash();
+  }catch(e){}
+}
+
+// ════════════ SIGNALS ENGINE ══════════════════════════════════
+function buildSigs(){
+  const s=[];
+  STOCKS.forEach(st=>{
+    const q=MKT[st.t];if(!q||!q.close||q.close===0)return;
+    const ltp=q.ltp,open=q.open,high=q.high,low=q.low,close=q.close;
+    const chg=((ltp-close)/close*100).toFixed(2);
+    const vwap=q.averageTradedPrice;
+    const vd=vwap?((ltp-vwap)/vwap*100).toFixed(2):0;
+    const vol=q.tradeVolume;
+
+    // Signal conditions
+    const hb=ltp>=high*0.999;   // at/near day high
+    const lb=ltp<=low*1.001;    // at/near day low
+    const oa=ltp>open;
+    const abvVwap=parseFloat(vd)>1.2;
+    const blwVwap=parseFloat(vd)<-1.2;
+    const bigUp=parseFloat(chg)>1.5;
+    const bigDn=parseFloat(chg)<-1.5;
+
+    let sig=null;
+    if(hb&&bigUp)      sig={t:"DAY HIGH BREAKOUT",d:"BUY",str:"HIGH",c:"var(--green)",ic:"🔥"};
+    else if(lb&&bigDn) sig={t:"DAY LOW BREAKDOWN", d:"SELL",str:"HIGH",c:"var(--red)",  ic:"💥"};
+    else if(abvVwap&&oa&&parseFloat(chg)>0.5) sig={t:"VWAP BREAKOUT",d:"BUY", str:"MED",c:"#22c55e",ic:"📈"};
+    else if(blwVwap&&!oa&&parseFloat(chg)<-0.5)sig={t:"VWAP BREAKDOWN",d:"SELL",str:"MED",c:"var(--orange)",ic:"📉"};
+    else if(bigUp&&abvVwap)  sig={t:"MOMENTUM BUY",d:"BUY", str:"MED",c:"#22c55e",ic:"⚡"};
+    else if(bigDn&&blwVwap)  sig={t:"MOMENTUM SELL",d:"SELL",str:"MED",c:"var(--orange)",ic:"⚡"};
+
+    if(sig)s.push({...st,ltp,chg,vd,sig,high,low,open,vol,close,vwap});
+  });
+  SIGS=s.sort((a,b)=>b.sig.str.localeCompare(a.sig.str));
+}
+
+// ════════════ TAB ROUTING ═════════════════════════════════════
+function sw(tab,btn){
+  CUR=tab;
+  document.querySelectorAll(".tc-").forEach(t=>t.classList.remove("show"));
+  document.getElementById("t-"+tab).classList.add("show");
+  document.querySelectorAll(".nb").forEach(b=>b.classList.remove("on"));
+  if(btn)btn.classList.add("on");
+  renderTab(tab);
+}
+function renderTab(t){
+  if(t==="dash")renderDash();
+  else if(t==="sect")renderSectors();
+  else if(t==="opts"){if(!OC)fetchOC();else renderOptions();}
+  else if(t==="scrn")renderScreener();
+  else if(t==="sigs")renderSignals();
+  else if(t==="ordr")renderOrders();
+  else if(t==="port")renderPortfolio();
+}
+
+// ════════════ DASHBOARD ═══════════════════════════════════════
+function renderDash(){
+  const el=document.getElementById("t-dash");
+
+  // Index cards
+  const idxCards=INDICES.map(idx=>{
+    const q=MKT[idx.t];const chg=q?((q.ltp-q.close)/q.close*100).toFixed(2):null;
+    const col=chg?(parseFloat(chg)>=0?"var(--green)":"var(--red)"):"var(--border)";
+    return`<div class="card" style="border-top:3px solid ${col};padding:12px">
+      <div style="color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase">${idx.l}</div>
+      <div style="font-size:20px;font-weight:800;letter-spacing:-.5px;margin:2px 0">${q?fP(q.ltp,2):"—"}</div>
+      ${chg?`<div style="color:${col};font-size:12px;font-weight:700">${ga(chg)} ${Math.abs(chg)}%</div>`:""}
+      ${q?`<div style="color:var(--muted);font-size:10px;margin-top:2px">H:${fP(q.high,0)} L:${fP(q.low,0)}</div>`:""}
+    </div>`;
+  }).join("");
+
+  // Market Breadth (real NSE A/D)
+  let breadthHtml="";
+  if(BREADTH&&BREADTH.advancing!=null){
+    const{advancing:adv,declining:dec,unchanged:unc,total}=BREADTH;
+    const advP=Math.round(adv/total*100),decP=Math.round(dec/total*100),uncP=100-advP-decP;
+    const sent=adv>dec*1.5?"BULLISH":dec>adv*1.5?"BEARISH":"NEUTRAL";
+    const sc=adv>dec?"var(--green)":dec>adv?"var(--red)":"var(--yellow)";
+    breadthHtml=`<div class="card">
+      <div class="ct">📊 Market Breadth · Nifty 500</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+        <div class="sbox"><div class="sl">Advancing</div><div class="sv up">${adv}</div></div>
+        <div class="sbox"><div class="sl">Declining</div><div class="sv dn">${dec}</div></div>
+        <div class="sbox"><div class="sl">Unchanged</div><div class="sv neu">${unc}</div></div>
+      </div>
+      <div class="bbar-wrap">
+        <div class="bbar-adv" style="width:${advP}%"></div>
+        <div class="bbar-dec" style="width:${decP}%"></div>
+        <div class="bbar-unc" style="width:${Math.max(0,uncP)}%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted)">
+        <span style="color:var(--green)">${advP}% advancing</span>
+        <span style="color:${sc};font-weight:800">● ${sent}</span>
+        <span style="color:var(--red)">${decP}% declining</span>
+      </div>
+    </div>`;
+  }
+
+  // Top Gainers / Losers (real NSE 500)
+  let gainLoseHtml="";
+  if(BREADTH?.gainers?.length){
+    const gRows=BREADTH.gainers.slice(0,6).map(x=>`
+      <tr><td><b style="font-size:13px">${x.symbol||x.index}</b></td>
+      <td style="color:var(--green);font-weight:800">+${parseFloat(x.pChange||0).toFixed(2)}%</td>
+      <td style="color:var(--sub)">₹${fP(x.lastPrice||x.last,2)}</td></tr>`).join("");
+    const lRows=BREADTH.losers.slice(0,6).map(x=>`
+      <tr><td><b style="font-size:13px">${x.symbol||x.index}</b></td>
+      <td style="color:var(--red);font-weight:800">${parseFloat(x.pChange||0).toFixed(2)}%</td>
+      <td style="color:var(--sub)">₹${fP(x.lastPrice||x.last,2)}</td></tr>`).join("");
+    gainLoseHtml=`<div class="g2">
+      <div class="card">
+        <div class="ct">🚀 Top Gainers · Nifty 500</div>
+        <div style="overflow-x:auto"><table><tbody>${gRows}</tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="ct">📉 Top Losers · Nifty 500</div>
+        <div style="overflow-x:auto"><table><tbody>${lRows}</tbody></table></div>
+      </div>
+    </div>`;
+  }
+
+  // Sector snapshot (top 6)
+  let secSnap="";
+  if(SECS.length){
+    const top6=SECS.sort((a,b)=>Math.abs(b.pChange)-Math.abs(a.pChange)).slice(0,6);
+    secSnap=`<div class="card">
+      <div class="ct">🏭 Sector Pulse <span onclick="sw('sect',document.querySelectorAll('.nb')[1])" style="float:right;color:var(--blue);cursor:pointer;font-size:11px">View All →</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+        ${top6.map(s=>{const bf=boomFail(s.pChange);const col=scolor(s.pChange);return`
+          <div style="background:${col.bg};border:1px solid ${col.br};border-radius:8px;padding:9px;text-align:center">
+            <div style="font-size:10px;font-weight:700;color:var(--sub)">${s.name.replace("NIFTY ","")}</div>
+            <div style="font-size:14px;font-weight:800;color:${col.tc};margin-top:2px">${s.pChange>=0?"+":""}${parseFloat(s.pChange).toFixed(2)}%</div>
+            <div style="font-size:10px;color:${bf.c};margin-top:2px">${bf.txt}</div>
+          </div>`}).join("")}
+      </div>
+    </div>`;
+  }
+
+  // FII/DII
+  let fiiHtml="";
+  if(FIIDII){
+    const arr=Array.isArray(FIIDII)?FIIDII:FIIDII.data||[];
+    const latest=arr[0]||{};
+    const fiiNet=parseFloat(latest.fiiBuy||0)-parseFloat(latest.fiiSell||0);
+    const diiNet=parseFloat(latest.diiBuy||0)-parseFloat(latest.diiSell||0);
+    fiiHtml=`<div class="card">
+      <div class="ct">🏦 FII / DII Flow</div>
+      <div class="g2">
+        <div class="sbox">
+          <div class="sl">FII Net</div>
+          <div class="sv" style="color:${fiiNet>=0?"var(--green)":"var(--red)"}">₹${fN(Math.abs(fiiNet))}Cr ${fiiNet>=0?"▲":"▼"}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px">Buy:₹${fN(latest.fiiBuy)} · Sell:₹${fN(latest.fiiSell)}</div>
+        </div>
+        <div class="sbox">
+          <div class="sl">DII Net</div>
+          <div class="sv" style="color:${diiNet>=0?"var(--green)":"var(--red)"}">₹${fN(Math.abs(diiNet))}Cr ${diiNet>=0?"▲":"▼"}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px">Buy:₹${fN(latest.diiBuy)} · Sell:₹${fN(latest.diiSell)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Signals preview
+  const sigPrev=`<div class="card">
+    <div class="ct">📡 Live Signals (${SIGS.length}) <span onclick="sw('sigs',document.querySelectorAll('.nb')[4])" style="float:right;color:var(--blue);cursor:pointer;font-size:11px">View All →</span></div>
+    ${SIGS.length?SIGS.slice(0,5).map(s=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b44">
+        <div>
+          <b style="font-size:13px">${s.ic||""} ${s.s}</b>
+          <span class="badge" style="background:${s.sig.c}22;color:${s.sig.c};margin-left:6px;font-size:10px">${s.sig.t}</span>
+        </div>
+        <div style="text-align:right">
+          <span style="font-weight:800;font-size:13px">₹${fP(s.ltp,2)}</span>
+          <span style="color:${gc(s.chg)};margin-left:5px;font-size:11px">${s.chg}%</span>
+        </div>
+      </div>`).join(""):`<div class="empty" style="padding:20px">No signals · Market data loading...</div>`}
+  </div>`;
+
+  // 52-week highs
+  let hw52="";
+  if(EXTREMES?.high52){
+    const items=Array.isArray(EXTREMES.high52)?EXTREMES.high52:(EXTREMES.high52.data||[]);
+    if(items.length){
+      hw52=`<div class="card">
+        <div class="ct">🏆 52-Week Highs (${items.length})</div>
+        ${items.slice(0,6).map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #1e293b33;font-size:12px">
+          <b>${x.symbol||x.meta?.symbol}</b>
+          <span style="color:var(--green)">₹${fP(x.lastPrice||x.metadata?.lastPrice,2)}</span>
+        </div>`).join("")}
+      </div>`;
+    }
+  }
+
+  // Account
+  const tPnL=POS.reduce((s,p)=>s+parseFloat(p.unrealisedpnl||0),0);
+  const acct=`<div class="card">
+    <div class="ct">💼 Account</div>
+    ${PF?`<div class="g2">
+      <div class="sbox"><div class="sl">Available</div><div class="sv up" style="font-size:14px">₹${fN(parseFloat(PF.availablecash||0))}</div></div>
+      <div class="sbox"><div class="sl">Net</div><div class="sv" style="font-size:14px">₹${fN(parseFloat(PF.net||0))}</div></div>
+      <div class="sbox"><div class="sl">Margin Used</div><div class="sv" style="color:var(--orange);font-size:14px">₹${fN(parseFloat(PF.utilisedamount||0))}</div></div>
+      <div class="sbox"><div class="sl">Open P&L</div><div class="sv" style="color:${tPnL>=0?"var(--green)":"var(--red)"};font-size:14px">₹${tPnL.toFixed(0)}</div></div>
+    </div>`:`<div class="empty" style="padding:16px">Loading...</div>`}
+  </div>`;
+
+  el.innerHTML=`
+    <div class="g4" style="margin-bottom:12px">${idxCards}</div>
+    ${breadthHtml?`<div style="margin-bottom:12px">${breadthHtml}</div>`:""}
+    ${secSnap?`<div style="margin-bottom:12px">${secSnap}</div>`:""}
+    ${gainLoseHtml?`<div style="margin-bottom:12px">${gainLoseHtml}</div>`:""}
+    <div class="g2" style="margin-bottom:12px">
+      ${fiiHtml||`<div class="card"><div class="empty" style="padding:16px">FII/DII loading...</div></div>`}
+      ${acct}
+    </div>
+    <div style="margin-bottom:12px">${sigPrev}</div>
+    ${hw52?`<div style="margin-bottom:12px">${hw52}</div>`:""}
+  `;
+}
+
+// ════════════ SECTORS PAGE ════════════════════════════════════
+function renderSectors(){
+  const el=document.getElementById("t-sect");
+  if(!SECS.length){
+    el.innerHTML=`<div class="empty">⏳ Loading sector data from NSE...</div>`;
+    fetchSectors();return;
+  }
+  const sorted=[...SECS].sort((a,b)=>parseFloat(b.pChange)-parseFloat(a.pChange));
+  const cards=sorted.map(s=>{
+    const col=scolor(s.pChange);
+    const bf=boomFail(s.pChange);
+    const advpct=s.advances&&s.declines?Math.round(s.advances/(s.advances+s.declines)*100):null;
+    return`<div class="sec-card" style="background:${col.bg};border-color:${col.br};text-align:left;padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <div class="sec-name">${s.name.replace("NIFTY ","")}</div>
+          <div style="color:${bf.c};font-size:11px;font-weight:700">${bf.txt}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:800;color:${col.tc}">${s.pChange>=0?"+":""}${parseFloat(s.pChange).toFixed(2)}%</div>
+          <div style="font-size:11px;color:var(--sub)">${fP(s.last,0)}</div>
+        </div>
+      </div>
+      ${advpct!=null?`
+      <div class="bbar-wrap" style="margin-bottom:4px">
+        <div class="bbar-adv" style="width:${advpct}%"></div>
+        <div class="bbar-dec" style="width:${100-advpct}%"></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted)">${s.advances} adv · ${s.declines} dec</div>`:""}
+    </div>`;
+  }).join("");
+
+  // Summary: booming vs failing
+  const booming=sorted.filter(s=>parseFloat(s.pChange)>1).length;
+  const failing=sorted.filter(s=>parseFloat(s.pChange)<-1).length;
+
+  el.innerHTML=`
+    <div class="g2" style="margin-bottom:12px">
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div style="color:var(--muted);font-size:11px">🚀 Booming Sectors</div>
+        <div style="font-size:28px;font-weight:900;color:var(--green)">${booming}</div>
+        <div style="font-size:12px;color:var(--muted)">> +1% change today</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red)">
+        <div style="color:var(--muted);font-size:11px">💥 Failing Sectors</div>
+        <div style="font-size:28px;font-weight:900;color:var(--red)">${failing}</div>
+        <div style="font-size:12px;color:var(--muted)">< -1% change today</div>
+      </div>
+    </div>
+    <div class="sec-grid" style="margin-bottom:12px">${cards}</div>
+    <div style="text-align:center;margin-bottom:8px">
+      <button class="pill" onclick="fetchSectors()" style="font-size:12px">⟳ Refresh Sectors</button>
+    </div>`;
+}
+
+// ════════════ OPTION APEX ════════════════════════════════════
+function renderOptions(){
+  const el=document.getElementById("t-opts");
+  const spot=MKT[SELID.t]?.ltp;
+  const atm=spot?Math.round(spot/50)*50:null;
+  const pcr=OC?.pcr||0;const ps=pcrSig(pcr);
+  const pills=INDICES.map(i=>`<button class="pill${i.t===SELID.t?" on":""}"
+    onclick="SELID=INDICES.find(x=>x.t==='${i.t}');OC=null;fetchOC()" style="font-size:11px;padding:5px 10px">${i.l}</button>`).join("");
+  const meta=[
+    {l:"Spot",v:spot?`₹${fP(spot,2)}`:"—",c:"var(--blue)"},
+    {l:"PCR",v:pcr.toFixed(3),c:pcr>1?"var(--green)":"var(--red)"},
+    {l:"Sentiment",v:ps.t,c:ps.c},
+    {l:"ATM Strike",v:atm?atm.toLocaleString("en-IN"):"—",c:"var(--yellow)"},
+  ].map(x=>`<div class="sbox"><div class="sl">${x.l}</div><div class="sv" style="color:${x.c};font-size:14px">${x.v}</div></div>`).join("");
+  if(!OC){
+    el.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${pills}
+      <button class="pill" onclick="fetchOC()" style="margin-left:auto;font-size:11px">⟳ Load</button></div>
+      <div class="g2" style="margin-bottom:12px">${meta}</div>
+      <div class="empty">Tap "Load" to fetch live NSE option chain</div>`;return;
+  }
+  const maxOI=Math.max(...OC.strikes.map(s=>Math.max(OC.ce[s]?.openInterest||0,OC.pe[s]?.openInterest||0)),1);
+  const disp=atm?OC.strikes.filter(s=>Math.abs(s-atm)<=500):OC.strikes.slice(0,25);
+  const rows=disp.map(s=>{
+    const c=OC.ce[s]||{},p=OC.pe[s]||{};
+    const isA=atm&&Math.abs(+s-atm)<26;
+    const cw=Math.round((c.openInterest||0)/maxOI*100);
+    const pw=Math.round((p.openInterest||0)/maxOI*100);
+    return`<tr class="${isA?"atm-r":""}">
+      <td class="ce-bg oiw" style="min-width:58px"><div class="oif" style="right:0;width:${cw}%;background:var(--green)"></div><span style="position:relative">${fN(c.openInterest)}</span></td>
+      <td class="ce-bg" style="color:${(c.changeinOpenInterest||0)>0?"var(--green)":"var(--red)";font-size:11px">${fN(c.changeinOpenInterest)}</td>
+      <td class="ce-bg" style="font-weight:700;color:#22c55e">₹${c.ltp?c.ltp.toFixed(2):"—"}</td>
+      <td style="text-align:center;font-weight:800;background:${isA?"#1e3a5f55":"#0a0f1e"};color:${isA?"var(--yellow)":"var(--sub)"};font-size:12px">${parseInt(s).toLocaleString("en-IN")}${isA?'<br><span style="font-size:9px">ATM</span>':""}</td>
+      <td class="pe-bg" style="font-weight:700;color:#f87171">₹${p.ltp?p.ltp.toFixed(2):"—"}</td>
+      <td class="pe-bg" style="color:${(p.changeinOpenInterest||0)>0?"var(--red)":"var(--green)";font-size:11px">${fN(p.changeinOpenInterest)}</td>
+      <td class="pe-bg oiw" style="min-width:58px"><div class="oif" style="left:0;width:${pw}%;background:var(--red)"></div><span style="position:relative">${fN(p.openInterest)}</span></td>
+    </tr>`;
+  }).join("");
+  el.innerHTML=`
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">${pills}
+      <button class="pill" onclick="fetchOC()" style="margin-left:auto;font-size:11px">⟳ Refresh</button></div>
+    <div class="g2" style="margin-bottom:12px">${meta}</div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table>
+        <thead>
+          <tr><th colspan="3" style="background:var(--gdim);color:var(--green);text-align:center">CALLS (CE)</th>
+              <th style="background:#0a0f1e;color:var(--yellow);text-align:center">STRIKE</th>
+              <th colspan="3" style="background:var(--rdim);color:var(--red);text-align:center">PUTS (PE)</th></tr>
+          <tr><th>OI</th><th>ΔOI</th><th>LTP</th><th style="text-align:center">STRIKE</th><th>LTP</th><th>ΔOI</th><th>OI</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+// ════════════ SCREENER ════════════════════════════════════════
+function renderScreener(){
+  const el=document.getElementById("t-scrn");
+  // Use NSE breadth gainers/losers if available, else Angel One data
+  let rows;
+  if(BREADTH?.gainers?.length){
+    // Show full NSE 500 gainers + losers combined
+    const all=[...(BREADTH.gainers||[]),...(BREADTH.losers||[])];
+    rows=all.map(x=>({
+      s:x.symbol||x.index,ltp:x.lastPrice||x.last,
+      chg:x.pChange||x.percentChange||0,
+      high:x.high||x.dayHigh||0,low:x.low||x.dayLow||0,
+      vol:x.totalTradedVolume||0,vwap:x.ffmc||0,
+      tok:STOCKS.find(st=>st.s===(x.symbol||x.index))?.t||""
+    }));
+  }else{
+    rows=STOCKS.map(s=>{const q=MKT[s.t];if(!q)return null;
+      return{...s,s:s.s,ltp:q.ltp,chg:((q.ltp-q.close)/q.close*100).toFixed(2),
+        vol:q.tradeVolume,high:q.high,low:q.low,vwap:q.averageTradedPrice};
+    }).filter(Boolean);
+  }
+  rows=rows.sort((a,b)=>(parseFloat(b[SCR_SORT.k])-parseFloat(a[SCR_SORT.k]))*SCR_SORT.d);
+  const hs=[["s","Stock"],["ltp","LTP"],["chg","Chg%"],["vol","Volume"],["high","High"],["low","Low"],["","Trade"]];
+  const head=hs.map(([k,h])=>`<th onclick="${k?`SCR_SORT={k:'${k}',d:SCR_SORT.k==='${k}'?-SCR_SORT.d:-1};renderScreener()`:""}" style="cursor:${k?"pointer":"default"}">${h}${SCR_SORT.k===k?(SCR_SORT.d>0?"↑":"↓"):""}</th>`).join("");
+  const body=rows.slice(0,50).map(s=>`<tr>
+    <td><b>${s.s}</b></td>
+    <td>₹${fP(s.ltp,2)}</td>
+    <td style="color:${gc(s.chg)};font-weight:700">${ga(s.chg)}${Math.abs(parseFloat(s.chg)).toFixed(2)}%</td>
+    <td>${fN(s.vol)}</td>
+    <td>₹${fP(s.high,0)}</td><td>₹${fP(s.low,0)}</td>
+    <td>${s.tok?`<button style="background:#064e3b;border:1px solid var(--green);color:var(--green);padding:4px 9px;border-radius:5px;font-size:11px" onclick="ORDER={...ORDER,s:'${s.s}',t:'${s.tok}',ex:'NSE'};sw('ordr',document.querySelectorAll('.nb')[5])">Trade</button>`:"—"}</td>
+  </tr>`).join("");
+  el.innerHTML=`<div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:11px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span class="ct" style="margin:0">🔍 Screener ${BREADTH?.gainers?"· Nifty 500":""}</span>
+      <button class="pill" onclick="fetchBreadth()" style="font-size:11px;padding:5px 10px">⟳</button>
+    </div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="7" class="empty">Waiting...</td></tr>`}</tbody></table>
+    </div></div>`;
+}
+
+// ════════════ SIGNALS ════════════════════════════════════════
+function renderSignals(){
+  const el=document.getElementById("t-sigs");
+  if(!SIGS.length){
+    el.innerHTML=`<div class="empty" style="padding:60px">📡<br><br>No signals detected<br><span style="font-size:12px;color:#475569">Fires on: Day High/Low Breakout · VWAP Crossover · Momentum</span></div>`;return;
+  }
+  el.innerHTML=`<div style="color:var(--sub);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">📡 ${SIGS.length} Live Signal${SIGS.length>1?"s":""}</div>
+  <div class="sig-grid">${SIGS.map(s=>`
+    <div class="sc" style="border-left-color:${s.sig.c}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-weight:800;font-size:17px">${s.sig.ic} ${s.s}</div>
+          <div style="color:var(--muted);font-size:11px">NSE Equity · Intraday</div>
+        </div>
+        <div style="text-align:right">
+          <div class="badge" style="background:${s.sig.c}22;color:${s.sig.c}">${s.sig.d} · ${s.sig.t}</div>
+          <div style="color:${s.sig.str==="HIGH"?"var(--yellow)":"var(--muted)"};font-size:10px;margin-top:3px">${s.sig.str} CONFIDENCE</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px">
+        <div class="sbox"><div class="sl">LTP</div><div class="sv" style="font-size:14px">₹${fP(s.ltp,2)}</div></div>
+        <div class="sbox"><div class="sl">Change</div><div class="sv" style="color:${gc(s.chg)};font-size:14px">${s.chg}%</div></div>
+        <div class="sbox"><div class="sl">VWAP Δ</div><div class="sv" style="font-size:14px;color:${gc(s.vd)}">${s.vd}%</div></div>
+      </div>
+      <div style="background:#1e293b;border-radius:7px;padding:8px;margin-bottom:10px;font-size:11px;color:var(--muted)">
+        Open: ₹${fP(s.open,2)} · High: ₹${fP(s.high,2)} · Low: ₹${fP(s.low,2)} · Vol: ${fN(s.vol)}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:11px;color:var(--muted)">VWAP: ₹${fP(s.vwap,2)}</div>
+        <button style="background:${s.sig.d==="BUY"?"#064e3b":"#7f1d1d"};border:1px solid ${s.sig.c};color:${s.sig.c};padding:8px 14px;border-radius:6px;font-weight:700;font-size:13px"
+          onclick="ORDER={...ORDER,s:'${s.s}',t:'${s.t}',ex:'NSE',side:'${s.sig.d}'};sw('ordr',document.querySelectorAll('.nb')[5])">⚡ Trade</button>
+      </div>
+    </div>`).join("")}
+  </div>`;
+}
+
+// ════════════ ORDERS ═════════════════════════════════════════
+function renderOrders(){
+  const el=document.getElementById("t-ordr");
+  const so=STOCKS.map(s=>`<option value="${s.t}" ${s.t===ORDER.t?"selected":""}>${s.s}</option>`).join("");
+  const orows=ORD.slice(0,20).map(o=>{
+    const sc=o.status==="complete"?"var(--green)":o.status==="rejected"?"var(--red)":"var(--yellow)";
+    return`<tr><td><b>${o.tradingsymbol}</b></td>
+      <td style="color:${o.transactiontype==="BUY"?"var(--green)":"var(--red)"};font-weight:700">${o.transactiontype}</td>
+      <td>${o.quantity}</td><td>${o.ordertype}</td>
+      <td style="color:${sc};font-weight:700">${(o.status||"").toUpperCase()}</td></tr>`;
+  }).join("");
+  el.innerHTML=`
+  <div class="card" style="margin-bottom:13px">
+    <div class="ct">⚡ Place Order</div>
+    <label>Stock</label>
+    <select onchange="ORDER={...ORDER,t:this.value,s:STOCKS.find(x=>x.t===this.value)?.s||ORDER.s}">${so}</select>
+    <label>Side</label>
+    <div style="display:flex;gap:8px;margin-bottom:2px">
+      <button class="ob buybtn${ORDER.side==="BUY"?" s":""}" onclick="ORDER={...ORDER,side:'BUY'};renderOrders()">🟢 BUY</button>
+      <button class="ob sllbtn${ORDER.side==="SELL"?" s":""}" onclick="ORDER={...ORDER,side:'SELL'};renderOrders()">🔴 SELL</button>
+    </div>
+    <label>Order Type</label>
+    <select onchange="ORDER={...ORDER,type:this.value};renderOrders()">
+      ${["MARKET","LIMIT","STOPLOSS"].map(x=>`<option ${ORDER.type===x?"selected":""} value="${x}">${x}</option>`).join("")}
+    </select>
+    <label>Product</label>
+    <select onchange="ORDER={...ORDER,prod:this.value}">
+      <option value="INTRADAY" ${ORDER.prod==="INTRADAY"?"selected":""}>INTRADAY (MIS)</option>
+      <option value="DELIVERY" ${ORDER.prod==="DELIVERY"?"selected":""}>DELIVERY (CNC)</option>
+      <option value="MARGIN"   ${ORDER.prod==="MARGIN"?"selected":""}>MARGIN (NRML)</option>
+    </select>
+    <div class="g2" style="margin-top:10px">
+      <div><label>Qty</label><input type="number" value="${ORDER.qty}" min="1" oninput="ORDER={...ORDER,qty:this.value}"/></div>
+      ${ORDER.type!=="MARKET"?`<div><label>Price ₹</label><input type="number" value="${ORDER.px}" oninput="ORDER={...ORDER,px:this.value}"/></div>`:"<div></div>"}
+    </div>
+    <button style="margin-top:13px;width:100%;padding:14px;font-size:15px;font-weight:800;background:${ORDER.side==="BUY"?"#065f46":"#7f1d1d"};color:#fff;border-radius:8px"
+      onclick="submitOrder()">${ORDER.side==="BUY"?"🟢 BUY":"🔴 SELL"} ${ORDER.s||"—"} · ${ORDER.type}</button>
+    <p style="color:var(--muted);font-size:11px;margin-top:8px;text-align:center">⚠️ Places REAL order on Angel One</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="ct" style="margin:0">📋 Today's Orders</span>
+      <button onclick="fetchPort()" class="pill" style="font-size:11px;padding:5px 10px">⟳</button>
+    </div>
+    ${ORD.length?`<div style="overflow-x:auto"><table><thead><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Type</th><th>Status</th></tr></thead><tbody>${orows}</tbody></table></div>`:`<div class="empty">No orders today</div>`}
+  </div>`;
+}
+async function submitOrder(){
+  if(!ORDER.t){showAlert("Select a stock","error");return;}
+  try{
+    const r=await api("/rest/secure/angelbroking/order/v1/placeOrder","POST",{
+      variety:"NORMAL",tradingsymbol:ORDER.s,symboltoken:ORDER.t,
+      transactiontype:ORDER.side,exchange:ORDER.ex,ordertype:ORDER.type,
+      producttype:ORDER.prod,duration:"DAY",
+      price:ORDER.type==="MARKET"?"0":ORDER.px,
+      squareoff:"0",stoploss:"0",quantity:String(ORDER.qty)});
+    if(r?.status){showAlert(`✅ Order placed! ${r.data?.orderid}`,"success");fetchPort();}
+    else showAlert(`❌ ${r?.message||"Order failed"}`,"error");
+  }catch(e){showAlert("Error placing order","error");}
+}
+
+// ════════════ PORTFOLIO ════════════════════════════════════════
+function renderPortfolio(){
+  const el=document.getElementById("t-port");
+  const tPnL=POS.reduce((s,p)=>s+parseFloat(p.unrealisedpnl||0),0);
+  const posRows=POS.map(p=>{
+    const up=parseFloat(p.unrealisedpnl||0),rp=parseFloat(p.realisedpnl||0);
+    return`<tr><td><b>${p.tradingsymbol}</b><br><span style="color:var(--muted);font-size:10px">${p.producttype}</span></td>
+      <td style="color:${p.netqty>0?"var(--green)":"var(--red)"}">${p.netqty}</td>
+      <td>₹${fP(p.averageprice)}</td><td>₹${fP(p.ltp)}</td>
+      <td style="color:${up>=0?"var(--green)":"var(--red)"};font-weight:700">₹${up.toFixed(0)}</td>
+      <td style="color:${rp>=0?"var(--green)":"var(--red)"};font-weight:700">₹${rp.toFixed(0)}</td></tr>`;
+  }).join("");
+  el.innerHTML=`
+    <div class="g2" style="margin-bottom:12px">
+      ${[{l:"Available",v:`₹${fP(PF?.availablecash,0)}`,c:"var(--green)"},
+         {l:"Net Balance",v:`₹${fP(PF?.net,0)}`,c:"var(--blue)"},
+         {l:"Margin Used",v:`₹${fP(PF?.utilisedamount,0)}`,c:"var(--orange)"},
+         {l:"Unrealised P&L",v:`₹${tPnL.toFixed(0)}`,c:tPnL>=0?"var(--green)":"var(--red)"},
+      ].map(x=>`<div class="card" style="border-top:3px solid ${x.c}">
+        <div class="ct" style="margin-bottom:3px">${x.l}</div>
+        <div style="color:${x.c};font-size:20px;font-weight:800">${x.v}</div>
+      </div>`).join("")}
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span class="ct" style="margin:0">📌 Open Positions (${POS.length})</span>
+        <button onclick="fetchPort()" class="pill" style="font-size:11px;padding:5px 10px">⟳</button>
+      </div>
+      ${POS.length?`<div style="overflow-x:auto"><table><thead><tr><th>Symbol</th><th>Qty</th><th>Avg</th><th>LTP</th><th>Unrlsd</th><th>Rlsd</th></tr></thead><tbody>${posRows}</tbody></table></div>`:`<div class="empty">No open positions</div>`}
+    </div>`;
+}
+</script>
+</body>
+</html>
